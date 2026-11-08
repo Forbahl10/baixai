@@ -113,6 +113,9 @@ def detect(url: str) -> Detected | None:
             return Detected(pid, label, "track", ("applemusic",), extra={**extra, "type": "song", "id": song_in_album})
         if (typ in ("song", "album") and item_id.isdigit()) or (typ == "playlist" and item_id.startswith("pl.")):
             return Detected(pid, label, "track" if typ == "song" else "playlist", ("applemusic",), extra={**extra, "type": typ, "id": item_id})
+        if re.match(r"^/(?:[A-Za-z]{2}/)?library/", path):
+            return Detected(pid, label, "unknown", (), supported=False, note="Esse link é da sua biblioteca, que é privada. No app Música, abra a playlist, "
+                            "toque em ••• → Compartilhar → Copiar link e use esse link (music.apple.com/.../playlist/...pl.u-...).")
         if typ == "music-video":
             return Detected(pid, label, "unknown", (), supported=False, note="Clipes do Apple Music não são suportados. Use o link da música ou o do clipe no YouTube.")
         return Detected(pid, label, "unknown", (), supported=False, note="Use o link de uma música, álbum ou playlist do Apple Music (music.apple.com/...).")

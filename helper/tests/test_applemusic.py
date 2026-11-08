@@ -58,6 +58,8 @@ def test_links_suportados(url, kind, extra):
 
 @pytest.mark.parametrize("url, needle", [
     ("https://music.apple.com/br/music-video/clipe/1234567", "Clipes"),
+    ("https://music.apple.com/br/library/playlist/p.EYWrr2rfmKOL9qX", "Compartilhar"),
+    ("https://music.apple.com/library/albums/l.abc123", "Compartilhar"),
     ("https://music.apple.com/br/artist/banda/1384373733", "música, álbum ou playlist"),
     ("https://music.apple.com/br/station/radio/ra.978194965", "música, álbum ou playlist"),
     ("https://music.apple.com/br/album/disco/abc", "música, álbum ou playlist"),
@@ -296,3 +298,11 @@ def test_versao_sem_bateria_perde_para_a_original():
     best, _ = am.ytmatch.pick_best(t, [cand(1, "Daft Punk - Give Life Back to Music (Drumless Edition) (Official Audio)", "Daft Punk", 276),
                                        cand(2, "Daft Punk - Give Life Back to Music (Official Audio)", "Daft Punk", 275)])
     assert best["id"] == "vid2"
+
+
+def test_remix_e_extended_mix_entram_na_busca():
+    q = am.ytmatch.search_query
+    assert q({"title": "Bugatti (CID Extended Remix)", "artists": ["Tiga"]}) == "Tiga Bugatti CID Extended Remix"
+    assert q({"title": "Get Messy (Extended Mix)", "artists": ["Mishell & Toni B"]}) == "Mishell & Toni B Get Messy Extended Mix"
+    assert q({"title": "Nome (feat. Outra) - Remastered 2011", "artists": ["Banda"]}) == "Banda Nome"  # feat. e remaster ficam fora
+    assert q({"title": "Goddess (Extended)", "artists": ["Tiger Stripes"]}) == "Tiger Stripes Goddess Extended"

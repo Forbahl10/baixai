@@ -56,6 +56,15 @@ def _core_title(title: str) -> str:
     return re.sub(r"\s*[\(\[].*?[\)\]]", "", title).split(" - ")[0].strip() or title
 
 
+_VERSION_WORDS = re.compile(r"\b(remix|mix|edit|extended|rework|dub|vip|bootleg|flip)\b", re.I)
+
+
+def _version_tag(title: str) -> str:
+    """'Bugatti (CID Extended Remix)' -> 'CID Extended Remix': remix e mix são outra gravação e entram na busca."""
+    parts = re.findall(r"[\(\[]([^\)\]]+)[\)\]]", title) + title.split(" - ")[1:]
+    return " ".join(p.strip() for p in parts if _VERSION_WORDS.search(p))
+
+
 def _has_phrase(text_norm: str, phrase: str) -> bool:
     return f" {_norm(phrase)} " in f" {text_norm} "
 
@@ -94,7 +103,7 @@ def pick_best(track: dict, candidates: list[dict]) -> tuple[dict, int]:
 
 
 def search_query(track: dict) -> str:
-    q = f"{primary_artist(track)} {_core_title(track['title'])}".strip()
+    q = " ".join(x for x in (primary_artist(track), _core_title(track["title"]), _version_tag(track["title"])) if x)
     return re.sub(r"[\x00-\x1f\x7f]", " ", q)[:200]
 
 
