@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 
 @dataclass(frozen=True)
 class Detected:
-    platform: str  # id: youtube, instagram, tiktok, twitter, soundcloud, direct
+    platform: str  # id: youtube, instagram, tiktok, twitter, soundcloud, spotify, applemusic, direct
     label: str
     kind: str  # video | playlist | channel | post | photo | track | profile | unknown
     engines: tuple[str, ...]  # ordem de tentativa
@@ -28,8 +28,10 @@ _HOSTS = {
     "twitter": ("twitter.com", "x.com"),
     "soundcloud": ("soundcloud.com",),
     "spotify": ("open.spotify.com", "play.spotify.com"),
+    "applemusic": ("music.apple.com", "itunes.apple.com"),
 }
-LABELS = {"youtube": "YouTube", "instagram": "Instagram", "tiktok": "TikTok", "twitter": "X (Twitter)", "soundcloud": "SoundCloud", "spotify": "Spotify", "direct": "Link direto"}
+LABELS = {"youtube": "YouTube", "instagram": "Instagram", "tiktok": "TikTok", "twitter": "X (Twitter)", "soundcloud": "SoundCloud", "spotify": "Spotify",
+          "applemusic": "Apple Music", "direct": "Link direto"}
 
 
 def platform_of_host(host: str) -> str | None:
@@ -101,6 +103,19 @@ def detect(url: str) -> Detected | None:
         if m and m.group(1) in ("episode", "show"):
             return Detected(pid, label, "unknown", (), supported=False, note="Podcasts do Spotify não são suportados. Se o podcast também estiver no YouTube ou tiver um feed RSS, use esse link.")
         return Detected(pid, label, "unknown", (), supported=False, note="Use o link de uma música, álbum ou playlist do Spotify (open.spotify.com/track/...).")
+
+    if pid == "applemusic":
+        m = re.match(r"^/(?:([A-Za-z]{2})/)?([a-z-]+)/(?:[^/]+/)?(id\d+|\d+|pl\.[A-Za-z0-9-]+)/?$", path)
+        typ, item_id = (m.group(2), m.group(3).removeprefix("id")) if m else ("", "")
+        extra = {"sf": (m.group(1) or "us").lower()} if m else {}
+        song_in_album = (q.get("i") or [""])[0]
+        if typ == "album" and item_id.isdigit() and song_in_album.isdigit():  # música aberta dentro do álbum (...?i=123)
+            return Detected(pid, label, "track", ("applemusic",), extra={**extra, "type": "song", "id": song_in_album})
+        if (typ in ("song", "album") and item_id.isdigit()) or (typ == "playlist" and item_id.startswith("pl.")):
+            return Detected(pid, label, "track" if typ == "song" else "playlist", ("applemusic",), extra={**extra, "type": typ, "id": item_id})
+        if typ == "music-video":
+            return Detected(pid, label, "unknown", (), supported=False, note="Clipes do Apple Music não são suportados. Use o link da música ou o do clipe no YouTube.")
+        return Detected(pid, label, "unknown", (), supported=False, note="Use o link de uma música, álbum ou playlist do Apple Music (music.apple.com/...).")
 
     return None
 

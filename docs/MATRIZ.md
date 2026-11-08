@@ -17,6 +17,7 @@ Estar listada em yt-dlp ou gallery-dl **não** é tratado como garantia. Platafo
 | **TikTok** | 🟡 yt-dlp | 🟡 | 🟡 fotos via gallery-dl | ❌ |
 | **SoundCloud** | ❌ | 🟡 yt-dlp (MP3 é reconvertido da fonte) | ❌ | 🟡 sets |
 | **Spotify** | ❌ | 🟡 **o áudio vem do YouTube** (o do Spotify tem DRM e não é baixado): metadados públicos e escolha no YouTube testados ao vivo; download completo por link do Spotify ainda não testado | ❌ | 🟡 álbuns e playlists (uma tarefa por música; a análise de um álbum real foi testada) · podcasts ❌ |
+| **Apple Music** | ❌ | 🟡 **o áudio vem do YouTube** (o do Apple Music tem DRM e não é baixado): metadados públicos (música, álbum e playlist) e escolha no YouTube testados ao vivo; download completo por link do Apple Music ainda não testado | ❌ | 🟡 álbuns e playlists públicas (uma tarefa por música) · clipes, artistas e rádios ❌ |
 | **Link direto** (imagem/áudio/vídeo por URL) | ⚠️ só formato original | ✅ áudio direto → MP3 (FFmpeg) | ✅ imagem direta, original/JPEG/PNG, com aviso de transparência | ❌ |
 
 ## Limitações conhecidas

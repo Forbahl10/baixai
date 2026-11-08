@@ -24,6 +24,7 @@ O Baixaí é uma extensão do Chrome com um aplicativo auxiliar que roda **no se
 
 - O aplicativo auxiliar conecta-se **às plataformas de onde você escolheu baixar** (e aos servidores de mídia delas).
 - Com um link do **Spotify**, o aplicativo lê a página pública de incorporação daquele link em `open.spotify.com` (título, artista e duração) e faz uma **busca no YouTube** com o nome do artista e da música, para baixar o áudio de lá. Nenhuma conta do Spotify é usada.
+- Com um link do **Apple Music**, o aplicativo consulta a API pública de busca do iTunes (`itunes.apple.com/lookup`) ou a página pública da playlist em `music.apple.com` (título, artista e duração) e faz uma **busca no YouTube** com o nome do artista e da música, para baixar o áudio de lá. Nenhuma conta da Apple é usada.
 - A interface da extensão carrega **miniaturas diretamente dos servidores da plataforma** (como qualquer página que exiba a imagem). Isso revela seu endereço IP a esses servidores, como ocorre ao navegar nelas.
 - O aplicativo conecta-se ao **GitHub** (`api.github.com`, `github.com`) **somente** se você clicar em “Verificar atualização” ou “Atualizar o yt-dlp” no Diagnóstico.
 - Se você aceitar, o instalador baixa o FFmpeg e o Deno de servidores de terceiros indicados na tela (com SHA-256 conferido), uma única vez.

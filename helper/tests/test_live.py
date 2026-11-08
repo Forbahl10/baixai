@@ -1,7 +1,8 @@
 """Integração REAL (rede + plataformas). Não rodam por padrão: `pytest -m live`.
 
 Os links vêm de variáveis de ambiente para que cada pessoa teste com conteúdo próprio ou autorizado:
-  BAIXAI_LIVE_YOUTUBE, BAIXAI_LIVE_X_IMAGE, BAIXAI_LIVE_SOUNDCLOUD, BAIXAI_LIVE_TIKTOK, BAIXAI_LIVE_INSTAGRAM
+  BAIXAI_LIVE_YOUTUBE, BAIXAI_LIVE_X_IMAGE, BAIXAI_LIVE_SOUNDCLOUD, BAIXAI_LIVE_TIKTOK, BAIXAI_LIVE_INSTAGRAM,
+  BAIXAI_LIVE_SPOTIFY, BAIXAI_LIVE_APPLEMUSIC
 Requer yt-dlp, gallery-dl e FFmpeg disponíveis.
 """
 import os
@@ -100,6 +101,29 @@ def test_spotify_musica_vira_mp3_do_youtube(tmp_path):
     svc = Service()
     a = svc.analyze(url)
     assert a["platform"] == "spotify" and a["modes"] == ["audio"]
+    svc.settings.update({"download_dir": str(tmp_path)})
+    svc.start()
+    try:
+        jid = svc.queue.enqueue(url, "audio", {"audio_format": "mp3"}, force=True)["job"]["id"]
+        assert svc.queue.wait_idle(600)
+        job = next(j for j in svc.queue.list(10) if j["id"] == jid)
+        assert job["state"] == "done", job.get("error")
+        assert job["files"][0]["path"].endswith(".mp3") and any("YouTube" in n for n in job["notes"])
+    finally:
+        svc.shutdown()
+
+
+@pytest.mark.live
+def test_apple_music_musica_vira_mp3_do_youtube(tmp_path):
+    """BAIXAI_LIVE_APPLEMUSIC: link de uma música do Apple Music que você tem direito de copiar."""
+    url = os.environ.get("BAIXAI_LIVE_APPLEMUSIC")
+    if not url:
+        pytest.skip("defina BAIXAI_LIVE_APPLEMUSIC")
+    from baixai_helper.service import Service
+
+    svc = Service()
+    a = svc.analyze(url)
+    assert a["platform"] == "applemusic" and a["modes"] == ["audio"]
     svc.settings.update({"download_dir": str(tmp_path)})
     svc.start()
     try:
